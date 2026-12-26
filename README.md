@@ -25,6 +25,8 @@ L'application est un monolithe : toutes les couches et toutes les fonctionnalit�
 | `repository` | Accède aux données avec Spring Data JPA. |
 | `model` | Contient les entités et leurs relations. |
 
+Chaque domaine (`Patient`, `Medecin`, `RendezVous` et `Consultation`) possède son propre service et son propre contrôleur.
+
 Un rendez-vous référence un patient et un médecin. Une consultation référence un rendez-vous ; l'application accepte au maximum une consultation par rendez-vous.
 
 ## Exécution
