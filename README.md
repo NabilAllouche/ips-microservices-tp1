@@ -27,7 +27,7 @@ L'application est un monolithe : toutes les couches et toutes les fonctionnalit�
 
 Chaque domaine (`Patient`, `Medecin`, `RendezVous` et `Consultation`) possède son propre service et son propre contrôleur.
 
-Un rendez-vous référence un patient et un médecin. Une consultation référence un rendez-vous ; l'application accepte au maximum une consultation par rendez-vous.
+Un rendez-vous référence un patient et un médecin. Comme dans l’exemple du professeur, une date déjà réservée ne peut pas accueillir un autre rendez-vous, même avec un autre médecin ou une heure différente. Une consultation référence un rendez-vous ; l'application accepte au maximum une consultation par rendez-vous.
 
 ## Exécution
 
@@ -58,7 +58,7 @@ H2 est en mémoire : les données sont effacées à chaque arrêt. Utiliser seul
 | GET | `/api/consultations` | Lister les consultations |
 | POST | `/api/consultations` | Enregistrer une consultation |
 
-Les créations réussies renvoient HTTP 201. Une référence inconnue renvoie 404, une entrée invalide 400 et une deuxième consultation pour le même rendez-vous 409. Les données initiales s'insèrent par POST.
+Les créations réussies renvoient HTTP 201. Une référence inconnue renvoie 404, une entrée invalide 400 et une date de rendez-vous déjà réservée ou une deuxième consultation pour le même rendez-vous 409. Les données initiales s'insèrent par POST.
 
 ## Exemples curl
 

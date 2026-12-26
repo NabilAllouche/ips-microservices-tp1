@@ -1,5 +1,6 @@
 package ma.fsr.tp1.cabinetMedical.service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import ma.fsr.tp1.cabinetMedical.model.RendezVous;
@@ -38,6 +39,12 @@ public class RendezVousService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient introuvable"));
         Medecin medecin = medecins.findById(medecinId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Médecin introuvable"));
+
+        LocalDateTime startOfDay = appointment.getDateRdv().toLocalDate().atStartOfDay();
+        LocalDateTime startOfNextDay = startOfDay.plusDays(1);
+        if (rendezVous.existsByDateRdvGreaterThanEqualAndDateRdvLessThan(startOfDay, startOfNextDay)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un rendez-vous existe déjà à cette date");
+        }
 
         appointment.setPatient(patient);
         appointment.setMedecin(medecin);

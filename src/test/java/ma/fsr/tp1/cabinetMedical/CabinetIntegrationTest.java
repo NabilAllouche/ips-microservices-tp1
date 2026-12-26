@@ -61,4 +61,37 @@ class CabinetIntegrationTest {
         mvc.perform(post("/api/consultations").contentType(MediaType.APPLICATION_JSON).content(consultation))
                 .andExpect(status().isConflict());
     }
+    @Test void aDateCannotBeBookedTwiceEvenForAnotherDoctor() throws Exception {
+        String patient = mvc.perform(post("/api/patients").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"nom":"Patient Test","dateNaissance":"1998-02-15","genre":"F","telephone":"0600000000"}
+                    """))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String firstDoctor = mvc.perform(post("/api/medecins").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"nom":"Premier médecin","specialite":"Generaliste","email":"first@example.com"}
+                    """))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        String secondDoctor = mvc.perform(post("/api/medecins").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"nom":"Deuxième médecin","specialite":"Generaliste","email":"second@example.com"}
+                    """))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long patientId = objectMapper.readTree(patient).get("id").asLong();
+        long firstDoctorId = objectMapper.readTree(firstDoctor).get("id").asLong();
+        long secondDoctorId = objectMapper.readTree(secondDoctor).get("id").asLong();
+        String appointment = """
+                {"dateRdv":"%s","statut":"PLANIFIE","patient":{"id":%d},"medecin":{"id":%d}}
+                """;
+
+        mvc.perform(post("/api/rendez-vous").contentType(MediaType.APPLICATION_JSON)
+                .content(appointment.formatted("2027-04-10T09:00:00", patientId, firstDoctorId)))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/rendez-vous").contentType(MediaType.APPLICATION_JSON)
+                .content(appointment.formatted("2027-04-10T17:00:00", patientId, secondDoctorId)))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/rendez-vous").contentType(MediaType.APPLICATION_JSON)
+                .content(appointment.formatted("2027-04-11T00:00:00", patientId, secondDoctorId)))
+                .andExpect(status().isCreated());
+    }
 }
